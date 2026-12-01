@@ -10,7 +10,7 @@ import numpy as np
 
 from envelope.so3 import log_so3  # also available: hat, vee, exp_so3, Rx, Ry, Rz, ...
 
-GROUP = ["sliya2", "hmalur2", "ruiying"]      # NetIDs of the members of your group
+GROUP = ["sliya2", "hmalur2", "jiarui26"]      # NetIDs of the members of your group
 
 
 def compute_torque(state, mission, memory):
