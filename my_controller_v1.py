@@ -88,6 +88,18 @@ def compute_torque(state, mission, memory):
                 alpha = min(alpha, (tau_lim[i] - v * v * abs(g[i])) / abs(Iu[i]))   #max angular acceleration
         return v, max(alpha, 1e-6)
 
+#If angle is big enough: To speed up from 0 to v (max speed) at alpha, then travel across angle v^2/2*alpha. Same thing to slow back down, so 2*(v^2/2*alpha) is theta_min = v^2/alpha
+#If angle is small: if delta_theta = theta/2 for equation (v_max)^2 = 2*alpha*delta_theta, then v_max = sqrt(theta*alpha)
+    def _profile(theta, v, alpha):
+        if theta >= v * v / alpha:  #checks if theta is large enough to reach full speed and stop in time
+            t_acc = v/alpha     #time needed to accelerate/decelerate from 0 to v
+            t_cruise = (theta - v*v/alpha)/v    #time spent cruising at full speed (no accel/deceleration); numerator is angle between acceleration and deceleration
+            return t_acc, t_cruise, v
+        else:
+            v_max = np.sqrt(theta * alpha) #if angle is too small to reach max v, then accelerate halfway then brake for the second half of angle
+            t_acc = v_max/alpha
+        return t_acc, 0.0, v_max    #0.0 because no cruise time --> immediate braking post acceleration
+    
     # naive PD gains (natural frequency 0.04 rad/s, critically damped)
     wn = 0.04
     kp, kd = wn ** 2, 2.0 * wn
